@@ -80,6 +80,16 @@ xelatex coverWrap.tex && xelatex coverWrap.tex  # 包封（含书脊，尺寸见
 - 文本内容的传播、出版与合规责任由使用者自行承担。
 - 字体：思源宋体/黑体为 OFL；楷体/仿宋使用 TeX Live 的 Fandol（免费）。仓库**不含**任何商业字体文件。
 
+
+## 成品电子文件（dist/）
+
+`dist/mao-quotations.pdf` 是**可直接打印装订的成品**：A5，194 页 = 封面四页（封一～封四）+ 正文 190 面。
+字体全部嵌入（思源宋体/黑体、Fandol、Latin Modern），不依赖本机字体，交印厂即可出片。
+
+- 下载：https://github.com/Wangsutan/mao-quotations-toolchain/raw/main/dist/mao-quotations.pdf
+- 说明：本文件包含整理后的语录正文，仅用于个人欣赏、自行打印与收藏；**请勿商业使用**。
+  语录文本源自《人民日报》原刊，权利属于原刊与权利人。仓库中其余部分（代码、流程文档）才是 MIT / CC BY 4.0 授权范围。
+
 ## 六、已知边界（踩过的坑，文档里都有）
 
 - 数据库导入是**破坏性**的（先 DELETE 再 INSERT），导入前必须备份；
