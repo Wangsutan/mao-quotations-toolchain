@@ -17,6 +17,7 @@ products/report/Pictures/
 products/generate_pdf/selected_quotes.tex
 *.pdf
 !docs/**/*.pdf
+!dist/*.pdf
 
 # ── 字体：体积大且含商业字体，改用 scripts/fetch-fonts.sh 下载 ──
 products/generate_pdf/fonts/
