@@ -1,0 +1,122 @@
+% 全套封面：封一 / 封二 / 封三 / 封四（A5，各一页，顺序同页序）
+% 2026-12-07 第 2 稿：
+%   · 只有封一保留「专题辑录」朱红印记，封三、封四去掉
+%   · 封二的口号：逗号、感叹号移到字格右下角（不再落左下角）
+%   · 封三正文改成「一行一项」，不再自动折行
+\documentclass[12pt]{article}
+\usepackage[UTF8]{ctex}
+\setCJKmainfont{SourceHanSerifCN-Regular.otf}[Path=fonts/,BoldFont=SourceHanSerifCN-Bold.otf,ItalicFont=SourceHanSerifCN-Regular.otf]
+\setCJKsansfont{SourceHanSansCN-Regular.otf}[Path=fonts/,BoldFont=SourceHanSansCN-Bold.otf]
+\setCJKfamilyfont{zhsong}{SourceHanSerifCN-Regular.otf}[Path=fonts/,BoldFont=SourceHanSerifCN-Bold.otf]
+\setCJKfamilyfont{zhhei}{SourceHanSansCN-Regular.otf}[Path=fonts/,BoldFont=SourceHanSansCN-Bold.otf]
+\setCJKfamilyfont{zhfs}{FandolFang-Regular.otf}
+\setCJKfamilyfont{zhkai}{FandolKai-Regular.otf}
+\usepackage{geometry}\geometry{a5paper, margin=0pt}
+\usepackage{tikz}\usetikzlibrary{calc}
+\definecolor{paperbg}{HTML}{F5F1E6}
+\definecolor{panelbg}{HTML}{8C1C13}
+\definecolor{gold}{HTML}{D4A94E}
+\definecolor{goldlight}{HTML}{EBD9A8}
+\definecolor{inkc}{HTML}{1A1A1A}
+\definecolor{zhuc}{HTML}{B4232A}
+\pagestyle{empty}
+\def\bleedX{0mm}\def\bleedY{0mm}
+\def\LM{︽}\def\RM{︾}
+
+\begin{document}
+
+% ═══════════════ 封一（保留印记）═══════════════
+\begin{tikzpicture}[remember picture, overlay]
+  \coordinate (O) at ($(current page.south west)+(\bleedX,\bleedY)$);
+  \fill[paperbg] (current page.south west) rectangle (current page.north east);
+
+  % 朱红印记
+  \fill[zhuc] ($(O)+(15mm,182.5mm)$) rectangle ($(O)+(27.5mm,195mm)$);
+  \node[anchor=center, text=white, inner sep=0pt] at ($(O)+(21.25mm,191.25mm)$)
+    {\heiti\fontsize{11}{13}\selectfont 专\hspace{0.2em}题};
+  \node[anchor=center, text=white, inner sep=0pt] at ($(O)+(21.25mm,186.25mm)$)
+    {\heiti\fontsize{11}{13}\selectfont 辑\hspace{0.2em}录};
+
+  \fill[panelbg] ($(O)+(90mm,100mm)$) rectangle ($(O)+(136mm,198mm)$);
+  \draw[gold, line width=1.8pt] ($(O)+(90mm,100mm)$) rectangle ($(O)+(136mm,198mm)$);
+  \draw[gold, line width=0.6pt] ($(O)+(93mm,103mm)$) rectangle ($(O)+(133mm,195mm)$);
+
+  \node[anchor=north, text=goldlight, inner sep=0pt] at ($(O)+(126mm,190.5mm)$)
+    {\scalebox{0.6}[1.05]{\heiti\fontsize{20}{24}\selectfont \LM}};
+  \foreach \ch [count=\i from 0] in {人,民,日,报}{
+    \node[anchor=north, text=goldlight, inner sep=0pt] at ($(O)+(126mm,185.5mm-\i*5.8mm)$)
+      {\heiti\fontsize{12.5}{15}\selectfont \ch};
+  }
+  \node[anchor=north, text=goldlight, inner sep=0pt] at ($(O)+(126mm,162.3mm)$)
+    {\scalebox{0.6}[1.05]{\heiti\fontsize{20}{24}\selectfont \RM}};
+  \foreach \ch [count=\i from 0] in {刊,载,的}{
+    \node[anchor=north, text=goldlight, inner sep=0pt] at ($(O)+(126mm,157.27mm-\i*5.8mm)$)
+      {\heiti\fontsize{12.5}{15}\selectfont \ch};
+  }
+  \foreach \ch [count=\i from 0] in {毛,主,席,语,录}{
+    \node[anchor=north, text=goldlight, inner sep=0pt] at ($(O)+(106mm,191mm-\i*17.5mm)$)
+      {\songti\bfseries\fontsize{44}{48}\selectfont \ch};
+  }
+
+  \node[anchor=north, text=inkc, inner sep=0pt] at ($(O)+(74mm,31mm)$)
+    {\kaishu\fontsize{17}{22}\selectfont 王苏谈　整理};
+\end{tikzpicture}
+
+% ═══════════════ 封二：全世界无产者，团结起来！═══════════════
+\newpage
+\begin{tikzpicture}[remember picture, overlay]
+  \coordinate (O) at ($(current page.south west)+(\bleedX,\bleedY)$);
+  \fill[paperbg] (current page.south west) rectangle (current page.north east);
+
+  % 竖排口号：字居格中；逗号、感叹号按竖排习惯挪到字格右下角
+  \foreach \ch [count=\i from 0] in {全,世,界,无,产,者}{
+    \node[anchor=north, text=zhuc, inner sep=0pt] at ($(O)+(74mm,184mm-\i*12.2mm)$)
+      {\heiti\fontsize{26}{30}\selectfont \ch};
+  }
+  \node[anchor=north, text=zhuc, inner sep=0pt] at ($(O)+(79mm,110.8mm)$)
+    {\heiti\fontsize{26}{30}\selectfont ，};
+  \foreach \ch [count=\i from 7] in {团,结,起,来}{
+    \node[anchor=north, text=zhuc, inner sep=0pt] at ($(O)+(74mm,184mm-\i*12.2mm)$)
+      {\heiti\fontsize{26}{30}\selectfont \ch};
+  }
+  \node[anchor=north, text=zhuc, inner sep=0pt] at ($(O)+(79mm,49.8mm)$)
+    {\heiti\fontsize{26}{30}\selectfont ！};
+
+  \draw[gold, line width=0.9pt] ($(O)+(68mm,191mm)$) -- ($(O)+(80mm,191mm)$);
+  \draw[gold, line width=0.9pt] ($(O)+(68mm,39mm)$) -- ($(O)+(80mm,39mm)$);
+\end{tikzpicture}
+
+% ═══════════════ 封三：整理者（一行一项，不折行）═══════════════
+\newpage
+\begin{tikzpicture}[remember picture, overlay]
+  \coordinate (O) at ($(current page.south west)+(\bleedX,\bleedY)$);
+  \fill[paperbg] (current page.south west) rectangle (current page.north east);
+
+  \node[anchor=north west, text=zhuc, inner sep=0pt] at ($(O)+(15mm,168mm)$)
+    {\heiti\fontsize{11}{14}\selectfont 整\hspace{0.3em}理\hspace{0.3em}者};
+  \node[anchor=north west, text=inkc, inner sep=0pt] at ($(O)+(15mm,161mm)$)
+    {\songti\bfseries\fontsize{24}{30}\selectfont 王苏谈};
+  \draw[gold, line width=0.9pt] ($(O)+(15mm,148mm)$) -- ($(O)+(133mm,148mm)$);
+
+  % 两项学历，各占一行
+  \node[anchor=north west, text=inkc, inner sep=0pt] at ($(O)+(15mm,142mm)$)
+    {\songti\fontsize{11.5}{14}\selectfont 中国人民大学马克思主义学院　马克思主义哲学硕士};
+  \node[anchor=north west, text=inkc, inner sep=0pt] at ($(O)+(15mm,132.5mm)$)
+    {\songti\fontsize{11.5}{14}\selectfont 安徽大学商学院　人力资源管理学士};
+
+  % 身份与联系
+  \node[anchor=north west, text=inkc, inner sep=0pt] at ($(O)+(15mm,119mm)$)
+    {\songti\fontsize{11.5}{14}\selectfont 全栈软件工程师，马克思主义理论自由研究者};
+  \node[anchor=north west, text=inkc, inner sep=0pt] at ($(O)+(15mm,109.5mm)$)
+    {\songti\fontsize{11.5}{14}\selectfont 邮箱：<your-email>@example.com};
+\end{tikzpicture}
+
+% ═══════════════ 封四：留白，只有一条金线 ═══════════════
+\newpage
+\begin{tikzpicture}[remember picture, overlay]
+  \coordinate (O) at ($(current page.south west)+(\bleedX,\bleedY)$);
+  \fill[paperbg] (current page.south west) rectangle (current page.north east);
+  \draw[gold, line width=0.6pt] ($(O)+(15mm,21mm)$) -- ($(O)+(133mm,21mm)$);
+\end{tikzpicture}
+
+\end{document}

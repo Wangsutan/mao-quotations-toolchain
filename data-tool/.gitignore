@@ -1,0 +1,9 @@
+# Generated outputs (regenerable)
+output/*.json
+output/*.txt
+__pycache__/
+debug/language_sentences_backup_*.json
+
+# 库备份（破坏性导入前自动生成 / 清洗留档）
+data/classic_quotes.db.bak-*
+data/classic_quotes.db.punct-cleaned-*

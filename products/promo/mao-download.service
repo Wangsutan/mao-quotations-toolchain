@@ -1,0 +1,21 @@
+[Unit]
+Description=Mao Quotations PDF download (whitelist static server)
+After=network.target
+
+[Service]
+Type=simple
+User=ecs-user
+Group=ecs-user
+WorkingDirectory=/home/ecs-user/mao-serve
+Environment=DL_ROOT=/home/ecs-user/mao-download
+Environment=DL_PORT=80
+ExecStart=/home/ecs-user/anaconda3/bin/python3 /home/ecs-user/mao-serve/serve_download.py
+Restart=on-failure
+RestartSec=3
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+NoNewPrivileges=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

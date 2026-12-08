@@ -1,0 +1,28 @@
+# ── 语料与数据库：不随仓库分发 ──
+*.db
+*.sqlite
+sources/
+data/
+input/
+pipeline/output/
+products/generate_pdf/full_export*.json
+products/generate_pdf/exported_quotes.json
+products/generate_pdf/quotation_backup_*.json
+products/language_sentences_clean.json
+reconciliation/check_records/records/
+products/report/Pictures/
+
+# ── 生成物 ──
+*.aux *.log *.out *.toc *.fls *.fdb_latexmk
+products/generate_pdf/selected_quotes.tex
+*.pdf
+!docs/**/*.pdf
+
+# ── 字体：体积大且含商业字体，改用 scripts/fetch-fonts.sh 下载 ──
+products/generate_pdf/fonts/
+*.otf
+*.ttf
+
+# ── 个人/基础设施 ──
+*.local
+.env

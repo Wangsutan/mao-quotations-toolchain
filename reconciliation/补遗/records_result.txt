@@ -1,0 +1,133 @@
+📁 分析目录: /home/<user>/Desktop/毛主席语录扩展版/records
+🔍 找到 5 个日志文件:
+   📄 /home/<user>/Desktop/毛主席语录扩展版/check_records/records/records_19650101_19761231.txt
+   📄 /home/<user>/Desktop/毛主席语录扩展版/check_records/records/records_19790101_19791231.txt
+   📄 /home/<user>/Desktop/毛主席语录扩展版/check_records/records/records_19770101_19781231.txt
+   📄 /home/<user>/Desktop/毛主席语录扩展版/check_records/records/records_19640101_19641231.txt
+   📄 /home/<user>/Desktop/毛主席语录扩展版/check_records/records/records_19630101_19631231.txt
+
+📊 统计结果:
+  网页获取完全失败总天数: 51
+
+📄 各日志文件失败统计:
+  📄 records_19790101_19791231.txt (无失败)
+  📄 records_19770101_19781231.txt (无失败)
+  📄 records_19640101_19641231.txt (失败 2 天)
+     - 1964-08-03 -> https://cn.govopendata.com/renminribao/1964/08/03/
+     - 1964-11-06 -> https://cn.govopendata.com/renminribao/1964/11/06/
+  📄 records_19630101_19631231.txt (失败 13 天)
+     - 1963-05-12 -> https://cn.govopendata.com/renminribao/1963/05/12/
+     - 1963-08-14 -> https://cn.govopendata.com/renminribao/1963/08/14/
+     - 1963-08-15 -> https://cn.govopendata.com/renminribao/1963/08/15/
+     - 1963-08-16 -> https://cn.govopendata.com/renminribao/1963/08/16/
+     - 1963-08-17 -> https://cn.govopendata.com/renminribao/1963/08/17/
+     - 1963-08-18 -> https://cn.govopendata.com/renminribao/1963/08/18/
+     - 1963-08-19 -> https://cn.govopendata.com/renminribao/1963/08/19/
+     - 1963-08-23 -> https://cn.govopendata.com/renminribao/1963/08/23/
+     - 1963-08-24 -> https://cn.govopendata.com/renminribao/1963/08/24/
+     - 1963-08-25 -> https://cn.govopendata.com/renminribao/1963/08/25/
+     - 1963-08-26 -> https://cn.govopendata.com/renminribao/1963/08/26/
+     - 1963-08-30 -> https://cn.govopendata.com/renminribao/1963/08/30/
+     - 1963-08-31 -> https://cn.govopendata.com/renminribao/1963/08/31/
+  📄 records_19650101_19761231.txt (失败 36 天)
+     - 1971-01-01 -> https://cn.govopendata.com/renminribao/1971/01/01/
+     - 1971-01-02 -> https://cn.govopendata.com/renminribao/1971/01/02/
+     - 1971-01-03 -> https://cn.govopendata.com/renminribao/1971/01/03/
+     - 1971-01-04 -> https://cn.govopendata.com/renminribao/1971/01/04/
+     - 1971-01-05 -> https://cn.govopendata.com/renminribao/1971/01/05/
+     - 1971-01-06 -> https://cn.govopendata.com/renminribao/1971/01/06/
+     - 1971-01-07 -> https://cn.govopendata.com/renminribao/1971/01/07/
+     - 1971-01-08 -> https://cn.govopendata.com/renminribao/1971/01/08/
+     - 1971-01-09 -> https://cn.govopendata.com/renminribao/1971/01/09/
+     - 1971-01-10 -> https://cn.govopendata.com/renminribao/1971/01/10/
+     - 1971-01-11 -> https://cn.govopendata.com/renminribao/1971/01/11/
+     - 1971-01-12 -> https://cn.govopendata.com/renminribao/1971/01/12/
+     - 1971-01-13 -> https://cn.govopendata.com/renminribao/1971/01/13/
+     - 1971-01-14 -> https://cn.govopendata.com/renminribao/1971/01/14/
+     - 1971-01-15 -> https://cn.govopendata.com/renminribao/1971/01/15/
+     - 1971-01-16 -> https://cn.govopendata.com/renminribao/1971/01/16/
+     - 1971-01-17 -> https://cn.govopendata.com/renminribao/1971/01/17/
+     - 1971-01-18 -> https://cn.govopendata.com/renminribao/1971/01/18/
+     - 1971-01-19 -> https://cn.govopendata.com/renminribao/1971/01/19/
+     - 1971-01-20 -> https://cn.govopendata.com/renminribao/1971/01/20/
+     - 1971-01-21 -> https://cn.govopendata.com/renminribao/1971/01/21/
+     - 1971-01-22 -> https://cn.govopendata.com/renminribao/1971/01/22/
+     - 1971-01-23 -> https://cn.govopendata.com/renminribao/1971/01/23/
+     - 1971-01-24 -> https://cn.govopendata.com/renminribao/1971/01/24/
+     - 1971-01-25 -> https://cn.govopendata.com/renminribao/1971/01/25/
+     - 1971-01-26 -> https://cn.govopendata.com/renminribao/1971/01/26/
+     - 1971-01-27 -> https://cn.govopendata.com/renminribao/1971/01/27/
+     - 1971-01-28 -> https://cn.govopendata.com/renminribao/1971/01/28/
+     - 1971-01-29 -> https://cn.govopendata.com/renminribao/1971/01/29/
+     - 1971-01-30 -> https://cn.govopendata.com/renminribao/1971/01/30/
+     - 1971-01-31 -> https://cn.govopendata.com/renminribao/1971/01/31/
+     - 1971-04-11 -> https://cn.govopendata.com/renminribao/1971/04/11/
+     - 1971-04-12 -> https://cn.govopendata.com/renminribao/1971/04/12/
+     - 1972-10-31 -> https://cn.govopendata.com/renminribao/1972/10/31/
+     - 1976-09-21 -> https://cn.govopendata.com/renminribao/1976/09/21/
+     - 1976-09-22 -> https://cn.govopendata.com/renminribao/1976/09/22/
+
+📉 完全失败区间 (共 10 段):
+  1. 1963-05-12 (失败 1 天)
+  2. 1963-08-14 至 1963-08-19 (失败 6 天)
+  3. 1963-08-23 至 1963-08-26 (失败 4 天)
+  4. 1963-08-30 至 1963-08-31 (失败 2 天)
+  5. 1964-08-03 (失败 1 天)
+  6. 1964-11-06 (失败 1 天)
+  7. 1971-01-01 至 1971-01-31 (失败 31 天)
+  8. 1971-04-11 至 1971-04-12 (失败 2 天)
+  9. 1972-10-31 (失败 1 天)
+  10. 1976-09-21 至 1976-09-22 (失败 2 天)
+
+📋 详细失败日期:
+  1963-05-12 -> https://cn.govopendata.com/renminribao/1963/05/12/
+  1963-08-14 -> https://cn.govopendata.com/renminribao/1963/08/14/
+  1963-08-15 -> https://cn.govopendata.com/renminribao/1963/08/15/
+  1963-08-16 -> https://cn.govopendata.com/renminribao/1963/08/16/
+  1963-08-17 -> https://cn.govopendata.com/renminribao/1963/08/17/
+  1963-08-18 -> https://cn.govopendata.com/renminribao/1963/08/18/
+  1963-08-19 -> https://cn.govopendata.com/renminribao/1963/08/19/
+  1963-08-23 -> https://cn.govopendata.com/renminribao/1963/08/23/
+  1963-08-24 -> https://cn.govopendata.com/renminribao/1963/08/24/
+  1963-08-25 -> https://cn.govopendata.com/renminribao/1963/08/25/
+  1963-08-26 -> https://cn.govopendata.com/renminribao/1963/08/26/
+  1963-08-30 -> https://cn.govopendata.com/renminribao/1963/08/30/
+  1963-08-31 -> https://cn.govopendata.com/renminribao/1963/08/31/
+  1964-08-03 -> https://cn.govopendata.com/renminribao/1964/08/03/
+  1964-11-06 -> https://cn.govopendata.com/renminribao/1964/11/06/
+  1971-01-01 -> https://cn.govopendata.com/renminribao/1971/01/01/
+  1971-01-02 -> https://cn.govopendata.com/renminribao/1971/01/02/
+  1971-01-03 -> https://cn.govopendata.com/renminribao/1971/01/03/
+  1971-01-04 -> https://cn.govopendata.com/renminribao/1971/01/04/
+  1971-01-05 -> https://cn.govopendata.com/renminribao/1971/01/05/
+  1971-01-06 -> https://cn.govopendata.com/renminribao/1971/01/06/
+  1971-01-07 -> https://cn.govopendata.com/renminribao/1971/01/07/
+  1971-01-08 -> https://cn.govopendata.com/renminribao/1971/01/08/
+  1971-01-09 -> https://cn.govopendata.com/renminribao/1971/01/09/
+  1971-01-10 -> https://cn.govopendata.com/renminribao/1971/01/10/
+  1971-01-11 -> https://cn.govopendata.com/renminribao/1971/01/11/
+  1971-01-12 -> https://cn.govopendata.com/renminribao/1971/01/12/
+  1971-01-13 -> https://cn.govopendata.com/renminribao/1971/01/13/
+  1971-01-14 -> https://cn.govopendata.com/renminribao/1971/01/14/
+  1971-01-15 -> https://cn.govopendata.com/renminribao/1971/01/15/
+  1971-01-16 -> https://cn.govopendata.com/renminribao/1971/01/16/
+  1971-01-17 -> https://cn.govopendata.com/renminribao/1971/01/17/
+  1971-01-18 -> https://cn.govopendata.com/renminribao/1971/01/18/
+  1971-01-19 -> https://cn.govopendata.com/renminribao/1971/01/19/
+  1971-01-20 -> https://cn.govopendata.com/renminribao/1971/01/20/
+  1971-01-21 -> https://cn.govopendata.com/renminribao/1971/01/21/
+  1971-01-22 -> https://cn.govopendata.com/renminribao/1971/01/22/
+  1971-01-23 -> https://cn.govopendata.com/renminribao/1971/01/23/
+  1971-01-24 -> https://cn.govopendata.com/renminribao/1971/01/24/
+  1971-01-25 -> https://cn.govopendata.com/renminribao/1971/01/25/
+  1971-01-26 -> https://cn.govopendata.com/renminribao/1971/01/26/
+  1971-01-27 -> https://cn.govopendata.com/renminribao/1971/01/27/
+  1971-01-28 -> https://cn.govopendata.com/renminribao/1971/01/28/
+  1971-01-29 -> https://cn.govopendata.com/renminribao/1971/01/29/
+  1971-01-30 -> https://cn.govopendata.com/renminribao/1971/01/30/
+  1971-01-31 -> https://cn.govopendata.com/renminribao/1971/01/31/
+  1971-04-11 -> https://cn.govopendata.com/renminribao/1971/04/11/
+  1971-04-12 -> https://cn.govopendata.com/renminribao/1971/04/12/
+  1972-10-31 -> https://cn.govopendata.com/renminribao/1972/10/31/
+  1976-09-21 -> https://cn.govopendata.com/renminribao/1976/09/21/
+  1976-09-22 -> https://cn.govopendata.com/renminribao/1976/09/22/

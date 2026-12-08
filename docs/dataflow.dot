@@ -1,0 +1,297 @@
+digraph mao_quotes_dataflow {
+    rankdir=TB;
+    splines=polyline;
+    compound=true;
+    fontname="Noto Sans CJK SC";
+    node [fontname="Noto Sans CJK SC", fontsize=10, shape=box, style=rounded];
+    edge [fontname="Noto Sans CJK SC", fontsize=9];
+
+    // ──── 颜色方案 ──────────────────────────────
+    //  采集:  蓝色系   #4A90D9
+    //  手动:  橙色系   #E68A2E
+    //  核心DB: 黄色系  #E6A817
+    //  处理:  红色系   #C0392B
+    //  产品:  绿色系   #3CB371
+    //  校验:  紫色系   #9B59B6
+
+    // ═════════════════════════════════════════════
+    // 外部数据源 (External Sources)
+    // ═════════════════════════════════════════════
+
+    subgraph cluster_external {
+        label="外部数据源 External Sources";
+        color="#999999";
+        style=dashed;
+        fontcolor="#666666";
+        fontsize=11;
+
+        gov_site [label="人民日报历史档案\ncn.govopendata.com\n1946-2003 电子版", shape=box3d, fillcolor="#F0F0F0", style=filled, color="#999999"];
+        pdf_archive [label="JOJO 看报 PDF 存档\nsources/人民日报PDF/\npdfs_extracted/", shape=box3d, fillcolor="#F0F0F0", style=filled, color="#999999"];
+        app_backup [label="APP「导出备份」\nquotation_backup_*.json\n(人工从 APP 导出后拷入)", shape=box3d, fillcolor="#F0F0F0", style=filled, color="#999999"];
+    }
+
+    // ═════════════════════════════════════════════
+    // 采集层 (Crawlers)
+    // ═════════════════════════════════════════════
+
+    subgraph cluster_crawlers {
+        label="采集层 — 自动爬取";
+        color="#4A90D9";
+        fontcolor="#4A90D9";
+        fontsize=11;
+
+        node [fillcolor="#E8F0FE", style=filled, color="#4A90D9"];
+
+        titles_tool [label="独立功能 people_daily_titles/\n列表页 → 全部标题 (无过滤)\n可单独运行 / 供爬虫①调用"];
+        cr_discover [label="爬虫① people_daily_quote_crawler/\n按关键词筛选标题 → 锚点取正文\n→ 写入占位 content"];
+        cr_fill [label="爬虫② crawlers/get_quotes/\n读取占位记录 → 重爬页面\n→ 3 种策略提取正文 → UPDATE"];
+
+        cr_discover_log [label="运行日志\n(终端输出手工复制)", shape=folder, fillcolor="#E8F0FE", style=filled, color="#4A90D9"];
+        crawler_log [label="get_quotes.log\n(语录爬虫①/②共享)\npeople_daily_titles.log 独立", shape=note, fillcolor="#E8F0FE", style=filled, color="#4A90D9"];
+    }
+
+    // ═════════════════════════════════════════════
+    // 人工数据 (Manual Data)
+    // ═════════════════════════════════════════════
+
+    subgraph cluster_manual {
+        label="人工整理数据";
+        color="#E68A2E";
+        fontcolor="#E68A2E";
+        fontsize=11;
+
+        node [fillcolor="#FFF0DB", style=filled, color="#E68A2E"];
+
+        supplement_csv [label="补遗.csv\n(PDF 人工摘录)", shape=folder];
+        early_csv [label="早期语录.csv\n(1964-11 至 1966-01\n人工逐版统计)", shape=folder];
+        other_csv [label="其他.csv\n(非语录报道分类)", shape=folder];
+        editor_note [label="编者按.md", shape=folder];
+        manual_check [label="同版面多条语录处理/\nHTML diff 人工去重", shape=folder];
+    }
+
+    // ═════════════════════════════════════════════
+    // 核心数据库
+    // ═════════════════════════════════════════════
+
+    main_db [label="maozedong_quotes.db\n核心数据库\n3,925 条 (1964-1978)\narticles 表\ncontent / date / edition / title / url", shape=cylinder, fillcolor="#FFF3CD", style=filled, color="#E6A817", fontsize=11];
+
+    titles_db [label="people_daily_titles.db\n标题独立库\nday_titles 表\n(可选持久化)", shape=cylinder, fillcolor="#FFF3CD", style=filled, color="#E6A817"];
+
+    classic_db [label="classic_quotes.db\n⚠️ ① 的**人工复制快照**\n- 毛主席语录 427\n- 人民日报刊载\n- Capital I 100\n(条数以 ① 的库为准)", shape=cylinder, fillcolor="#FFF3CD", style=filled, color="#E6A817", penwidth=2];
+
+    // ═════════════════════════════════════════════
+    // ① 语录数据工具 —— 语录数据的唯一真相源（2026-07 起从大项目迁出）
+    // ═════════════════════════════════════════════
+
+    subgraph cluster_tool {
+        label="① 语录数据工具 ★语录数据的唯一真相源";
+        color="#E6A817";
+        fontcolor="#B8860B";
+        fontsize=11;
+        penwidth=2;
+
+        node [fillcolor="#FFF8E1", style=filled, color="#E6A817"];
+
+        tool_db [label="data/classic_quotes.db ★\nquotes / translations\nvocabulary / notes", shape=cylinder, fontsize=11, penwidth=2];
+        db_io_mod [label="db_io\n--mode import / export\n(import 先 DELETE 再插!)"];
+        verify_mod [label="verify_io\n逐字段差异校验\n(验收关口)"];
+        tool_export [label="output/exported_quotes.json\n(派生物，用于回灌 APP)", shape=folder];
+    }
+
+    // ═════════════════════════════════════════════
+    // ③ quotations APP（Flutter，已上懒猫）
+    // ═════════════════════════════════════════════
+
+    subgraph cluster_app {
+        label="③ quotations APP (Flutter · 已上懒猫)";
+        color="#2E86C1";
+        fontcolor="#2E86C1";
+        fontsize=11;
+
+        node [fillcolor="#EAF4FC", style=filled, color="#2E86C1"];
+
+        app_ui [label="人工编辑\n语录 / 翻译 / 生词 / 笔记\n(翻译·词汇·笔记只挂在 Capital I 上)"];
+        app_cloud [label="懒猫盒子 Go 云同步后端\n/lzcapp/var/data/<uid>.json\n(同账号同步·不同账号隔离)", shape=cylinder];
+    }
+
+    // ═════════════════════════════════════════════
+    // ④ mao-banner（只读展示，已上懒猫）
+    // ═════════════════════════════════════════════
+
+    mao_banner [label="④ mao-banner 毛主席语录条幅\n横幅 / 竖排条幅 · 已上懒猫\n(纯消费方，不回写任何语录数据)", shape=note, fillcolor="#E6F9ED", style=filled, color="#3CB371"];
+
+    // ═════════════════════════════════════════════
+    // 处理层 (Pipeline)
+    // ═════════════════════════════════════════════
+
+    subgraph cluster_pipeline {
+        label="数据处理管线 — pipeline/";
+        color="#C0392B";
+        fontcolor="#C0392B";
+        fontsize=11;
+
+        node [fillcolor="#FDEDEC", style=filled, color="#C0392B"];
+
+        pipe_engine [label="engine/ Python 管线\n清洗 → 排除 → 合并 → 拆分 → 统计\n两轮处理 + 语义去重"];
+        csv_output [label="output/ 分析结果\n- 语录统计分析_整理版.csv\n- 语录TOP50.csv\n- 语录详细清单_合并后.csv\n- 多行语录_待审核.csv", shape=folder];
+        rust_conv [label="rust_quote_converter/\nCSV → JSON 格式转换", shape=note];
+        json_output [label="output/quotes_export.json", shape=folder];
+        pipe_log [label="logs/ 运行日志", shape=folder];
+    }
+
+    // ═════════════════════════════════════════════
+    // 产品层 (Products)
+    // ═════════════════════════════════════════════
+
+    subgraph cluster_products {
+        label="发布产品 — products/";
+        color="#3CB371";
+        fontcolor="#3CB371";
+        fontsize=11;
+
+        node [fillcolor="#E6F9ED", style=filled, color="#3CB371"];
+
+        subgraph cluster_pdf {
+            label="generate_pdf/ LaTeX 排版";
+            color="#66CD8A";
+            style=dashed;
+            fontsize=10;
+
+            pdf_book [label="selected_quotes.pdf\n913 条语录书籍", shape=note];
+        }
+
+        subgraph cluster_calendar {
+            label="calendar_mao_quotes/ Bun Web";
+            color="#66CD8A";
+            style=dashed;
+            fontsize=10;
+
+            cal_web [label="HTTP 日历服务\nlocalhost:3000", shape=note];
+        }
+
+        subgraph cluster_report {
+            label="report/ 研究报告";
+            color="#66CD8A";
+            style=dashed;
+            fontsize=10;
+
+            report_doc [label="report.md\n刊载规律分析", shape=note];
+            heatmaps [label="visualize/\n三种热力图", shape=folder];
+            early_report [label="quotes_early/\n早期统计表格", shape=folder];
+        }
+
+        subgraph cluster_compare {
+            label="与经典版《毛主席语录》比较/";
+            color="#66CD8A";
+            style=dashed;
+            fontsize=10;
+
+            compare_result [label="output/\ncomparison_report.txt\ncomparison_result.json", shape=folder];
+        }
+    }
+
+    // ═════════════════════════════════════════════
+    // 校验层 (Reconciliation)
+    // ═════════════════════════════════════════════
+
+    subgraph cluster_reconciliation {
+        label="数据校验 — reconciliation/";
+        color="#9B59B6";
+        fontcolor="#9B59B6";
+        fontsize=11;
+
+        node [fillcolor="#F0E6F6", style=filled, color="#9B59B6"];
+
+        missing_analyzer [label="reconciliation/check_records/missing_date\n_analyzer/\nRust 工具 → 分析日志\n→ 找出失败日期"];
+        records_archive [label="reconciliation/check_records/records/\n爬虫终端输出存档", shape=folder];
+
+        supp_import [label="补遗/ add.py\nCSV → DB 导入"];
+        supp_workflow [label="records_result.txt\n(连接分析结果与补遗)", shape=folder];
+    }
+
+    // ═════════════════════════════════════════════
+    // 数据流边 (Data Flow Edges)
+    // ═════════════════════════════════════════════
+
+    // ── 采集 → DB ──
+    gov_site -> titles_tool [label="HTTP 列表页\n按日遍历"];
+    titles_tool -> cr_discover [label="全部标题"];
+    titles_tool -> titles_db [label="--output db/both\n可选持久化"];
+    cr_discover -> main_db [label="INSERT 记录\n(content='毛主席语录' 占位)"];
+    cr_discover -> cr_discover_log [label="终端输出\n手工复制"];
+
+    gov_site -> cr_fill [label="HTTP 重爬\n(并行 5 workers)"];
+    main_db -> cr_fill [label="SELECT 占位记录"];
+    cr_fill -> main_db [label="UPDATE content\n(真实语录正文)"];
+
+    cr_discover -> crawler_log;
+    cr_fill -> crawler_log;
+
+    // ── 人工数据 → DB ──
+    supplement_csv -> supp_import;
+    pdf_archive -> supplement_csv [label="人工查阅摘录"];
+    supp_import -> main_db [label="INSERT 遗漏记录"];
+    missing_analyzer -> supp_workflow [label="失败日期清单"];
+    supp_workflow -> supplement_csv [label="人工参考"];
+
+    cr_discover_log -> missing_analyzer [label="Rust 分析"];
+
+    // ── DB → 处理 ──
+    main_db -> pipe_engine [label="SELECT title='毛主席语录'"];
+    pipe_engine -> pipe_log [label="写入"];
+    pipe_engine -> csv_output [label="to_csv()"];
+    csv_output -> rust_conv [label="CSV 输入"];
+    rust_conv -> json_output [label="JSON 输出"];
+
+    // ── 处理 → 产品 ──
+    json_output -> pdf_book [label="读取 full_export.json"];
+    editor_note -> pdf_book [label="编者按"];
+
+    main_db -> cal_web [label="只读 SQLite 查询\nDATE / EDITION / TITLE / CONTENT"];
+    pdf_archive -> cal_web [label="PDF 文件流"];
+
+    main_db -> heatmaps [label="SQLite 三张热力图"];
+    early_csv -> early_report [label="CSV→Markdown 表格"];
+    heatmaps -> report_doc [label="引用热力图"];
+    early_report -> report_doc [label="引用早期数据"];
+
+    // ── APP ↔ ① 语录数据工具（双向） ──
+    app_ui -> app_cloud [label="云同步"];
+    app_ui -> app_backup [label="APP「导出备份」"];
+    app_backup -> db_io_mod [label="--mode import\n(★导入前必须先备份库)"];
+    json_output -> db_io_mod [label="人民日报那批\n(db_io import)"];
+    db_io_mod -> tool_db [label="写入"];
+    tool_db -> tool_export [label="--mode export"];
+    tool_export -> app_ui [label="导入 APP（回灌）", style=dashed];
+    app_backup -> verify_mod [label="验收比对", style=dashed];
+    tool_export -> verify_mod [style=dashed];
+    verify_mod -> tool_db [label="校验结论", style=dashed];
+
+    // ── ① → 下游 ──
+    tool_db -> classic_db [label="人工复制（★易忘，见数据流向总览 §5.1）"];
+    classic_db -> compare_result [label="compare_quotes.py\n精确 + 语义匹配"];
+    tool_db -> mao_banner [label="export_quotes.py\n(只读导出 quotes.json)"];
+    mao_banner -> app_cloud [label="同宿主：懒猫盒子", style=dotted, constraint=false, color="#999999"];
+
+    // ── 产品间的引用 ──
+    report_doc -> compare_result [label="引用比对结论"];
+
+    // ═════════════════════════════════════════════
+    // 图例
+    // ═════════════════════════════════════════════
+
+    subgraph cluster_legend {
+        label="图例";
+        color="#CCCCCC";
+        style=rounded;
+        fontsize=9;
+
+        l_ext [label="外部源", shape=box3d, fillcolor="#F5F5F5", style=filled, color="#999999"];
+        l_auto [label="自动爬取", shape=box, fillcolor="#E8F0FE", style=filled, color="#4A90D9"];
+        l_manual [label="人工整理", shape=folder, fillcolor="#FFF0DB", style=filled, color="#E68A2E"];
+        l_db [label="数据库", shape=cylinder, fillcolor="#FFF3CD", style=filled, color="#E6A817"];
+        l_process [label="处理管线", shape=box, fillcolor="#FDEDEC", style=filled, color="#C0392B"];
+        l_product [label="发布产品", shape=box, fillcolor="#E6F9ED", style=filled, color="#3CB371"];
+        l_check [label="数据校验", shape=box, fillcolor="#F0E6F6", style=filled, color="#9B59B6"];
+    }
+}

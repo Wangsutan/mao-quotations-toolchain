@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="UTF-8" />
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+        />
+        <title>毛主席语录日历</title>
+        <link rel="stylesheet" href="/style.css" />
+    </head>
+    <body>
+        <div id="app">
+            <div class="outer-container">
+                <div class="header">
+                    <h1>📖 毛主席语录</h1>
+                    <p class="subtitle">1963-1979 人民日报历史档案</p>
+                    <div class="nav">
+                        <a @click="prevYear" title="上一年">«</a>
+                        <a @click="prevMonth" title="上一月">‹</a>
+                        <span class="month-label"
+                            >{{ year }}年{{ month }}月</span
+                        >
+                        <a @click="nextMonth" title="下一月">›</a>
+                        <a @click="nextYear" title="下一年">»</a>
+                        <span class="separator">|</span>
+                        <select v-model="year" @change="onYearChange">
+                            <option
+                                v-for="y in yearOptions"
+                                :value="y"
+                                :key="y"
+                            >
+                                {{ y }}年
+                            </option>
+                        </select>
+                        <select v-model="month" @change="onMonthChange">
+                            <option v-for="m in 12" :value="m" :key="m">
+                                {{ m }}月
+                            </option>
+                        </select>
+                        <span class="separator">|</span>
+                        <button class="today-btn" @click="goToday">
+                            📍 今天
+                        </button>
+                    </div>
+                </div>
+
+                <div class="main-layout">
+                    <!-- 日历 -->
+                    <div class="col-calendar">
+                        <div class="calendar-scroll">
+                            <table class="calendar">
+                                <thead>
+                                    <tr>
+                                        <th>一</th>
+                                        <th>二</th>
+                                        <th>三</th>
+                                        <th>四</th>
+                                        <th>五</th>
+                                        <th>六</th>
+                                        <th>日</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr
+                                        v-for="week in calData"
+                                        :key="week[0]?.date || Math.random()"
+                                    >
+                                        <td
+                                            v-for="day in week"
+                                            :key="day?.date || Math.random()"
+                                            :class="getDayClass(day)"
+                                            @click="day && showDate(day.date)"
+                                        >
+                                            <template v-if="day">
+                                                <div class="day-number">
+                                                    {{ day.day }}
+                                                </div>
+                                                <div class="icons">
+                                                    <span
+                                                        v-if="day.hasQuote"
+                                                        title="有语录"
+                                                        >📕</span
+                                                    >
+                                                    <span
+                                                        v-if="day.hasPDF"
+                                                        title="有PDF"
+                                                        >📄</span
+                                                    >
+                                                </div>
+                                            </template>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- 语录 -->
+                    <div class="col-quote">
+                        <div class="quote-box">
+                            <h3>📌 {{ selectedDate || '1966-05-16' }}</h3>
+                            <div v-if="loading" class="loading-text">
+                                ⏳ 加载中...
+                            </div>
+                            <div
+                                v-else-if="selectedQuotes && selectedQuotes.length > 0"
+                            >
+                                <div
+                                    class="quote-item"
+                                    v-for="(quote, idx) in selectedQuotes"
+                                    :key="idx"
+                                >
+                                    <div class="quote-content">
+                                        {{ normalizeDisplayText(quote.content) }}
+                                    </div>
+                                    <div class="quote-meta">
+                                        {{ quote.edition }} · {{ normalizeDisplayText(quote.title) }}
+                                    </div>
+                                </div>
+                                <div
+                                    v-if="!hasPDFForDate(selectedDate)"
+                                    class="no-pdf-text"
+                                >
+                                    📄 当日无PDF
+                                </div>
+                            </div>
+                            <div v-else-if="!loading" class="no-quote">
+                                📕 该日无语录
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PDF 阅读器 -->
+                    <div class="col-pdf">
+                        <div class="pdf-viewer">
+                            <div class="pdf-header">
+                                <div class="pdf-nav">
+                                    <button
+                                        @click="prevPDFDate"
+                                        :disabled="!pdfDate || !hasPreviousPDF"
+                                        title="上一篇"
+                                    >
+                                        ◀
+                                    </button>
+                                    <span class="pdf-date-label"
+                                        >{{ pdfDate || '选择日期' }}</span
+                                    >
+                                    <button
+                                        @click="nextPDFDate"
+                                        :disabled="!pdfDate || !hasNextPDF"
+                                        title="下一篇"
+                                    >
+                                        ▶
+                                    </button>
+                                </div>
+                                <h3>📰 人民日报</h3>
+                                <div class="pdf-actions">
+                                    <button
+                                        v-if="pdfUrl"
+                                        @click="downloadPDF"
+                                        class="secondary"
+                                        title="下载PDF"
+                                    >
+                                        ⬇️ 下载
+                                    </button>
+                                    <button
+                                        v-if="pdfUrl"
+                                        @click="closePDF"
+                                        title="关闭"
+                                    >
+                                        ✕
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="pdf-container">
+                                <div v-if="pdfLoading" class="pdf-loading">
+                                    ⏳ 正在加载PDF...
+                                </div>
+                                <div v-else-if="pdfError" class="pdf-error">
+                                    <div class="icon">❌</div>
+                                    <p>{{ pdfError }}</p>
+                                    <button @click="closePDF" class="error-btn">
+                                        关闭
+                                    </button>
+                                </div>
+                                <iframe
+                                    v-else-if="pdfUrl"
+                                    :src="pdfUrl"
+                                    type="application/pdf"
+                                    allowfullscreen
+                                ></iframe>
+                                <div v-else class="pdf-placeholder">
+                                    <div class="icon">📰</div>
+                                    <p>
+                                        点击日历中有 📄 标记的日期<br />即可查看当日人民日报PDF
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="pdf-footer">
+                                📰 人民日报历史档案 · 仅供学习研究使用 ·
+                                请勿商用
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+        <script src="/app.js"></script>
+    </body>
+</html>

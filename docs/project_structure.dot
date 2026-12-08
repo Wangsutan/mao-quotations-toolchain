@@ -1,0 +1,234 @@
+digraph "mao_quotes_project" {
+    rankdir=LR;
+    splines=polyline;
+    compound=true;
+    fontname="Noto Sans CJK SC";
+    node [fontname="Noto Sans CJK SC", fontsize=10];
+    edge [fontname="Noto Sans CJK SC", fontsize=9];
+
+    // ──── 颜色定义 ─────────────────────────────────────────
+    // 采集：蓝
+    // 处理：橙
+    // 输出：绿
+    // 研究：紫
+    // 外部：灰
+
+    // ──── 子图：采集层 ─────────────────────────────────────
+    subgraph cluster_collection {
+        label="采集层 Collection";
+        color="#4A90D9";
+        fontcolor="#4A90D9";
+        style=rounded;
+
+        source [label="人民日报历史档案\ncn.govopendata.com", shape=box3d, fillcolor="#E8F0FE", style=filled, color="#4A90D9", fontcolor="#4A90D9"];
+
+        subgraph cluster_crawler1 {
+            label="爬虫① 初始发现 (crawlers/people_daily_quote_crawler/)";
+            color="#6BA3E0";
+            style=dashed;
+            fontcolor="#6BA3E0";
+
+            cr1_main [label="__init__.py", shape=note, fillcolor="#E8F0FE", style=filled];
+            cr1_crawler [label="_crawler.py\n编排层", shape=note, fillcolor="#E8F0FE", style=filled];
+            cr1_parser [label="_parser.py\n关键词搜索+正文提取", shape=note, fillcolor="#E8F0FE", style=filled];
+            cr1_fetch [label="_fetcher.py\nHTTP+重试", shape=note, fillcolor="#E8F0FE", style=filled];
+            cr1_db [label="_db.py\nSQLite 存储", shape=note, fillcolor="#E8F0FE", style=filled];
+            cr1_config [label="_config.py\nConfig dataclass", shape=note, fillcolor="#E8F0FE", style=filled];
+            cr1_cli [label="_cli.py\nargparse", shape=note, fillcolor="#E8F0FE", style=filled];
+        }
+
+        subgraph cluster_titles {
+            label="独立功能 people_daily_titles/";
+            color="#6BA3E0";
+            style=dashed;
+            fontcolor="#6BA3E0";
+
+            node [fillcolor="#E8F0FE", style=filled, color="#4A90D9"];
+            pdt_main [label="__init__.py\n导出 get_day_titles", shape=note];
+            pdt_parser [label="_parser.py\n列表页→全部标题\n纯函数 无过滤", shape=note];
+            pdt_core [label="_core.py\nget_day_titles", shape=note];
+            pdt_fetch [label="_fetcher.py\nHTTP+重试", shape=note];
+            pdt_db [label="_db.py\n独立库读写", shape=note];
+            pdt_cli [label="_cli.py\nprint/db/both", shape=note];
+        }
+
+        subgraph cluster_crawler2 {
+            label="爬虫② 内容补全 (crawlers/get_quotes/)";
+            color="#6BA3E0";
+            style=dashed;
+            fontcolor="#6BA3E0";
+
+            node [fillcolor="#E8F0FE", style=filled, color="#4A90D9"];
+            c2_init [label="__init__.py", shape=note];
+            c2_main [label="__main__.py", shape=note];
+            c2_config [label="_config.py\nConfig dataclass\nRecord/FetchResult", shape=note];
+            c2_db [label="_db.py\n连接/查询/更新", shape=note];
+            c2_extr [label="_extractor.py\nHTML解析(3种策略)\n噪音过滤", shape=note];
+            c2_fetch [label="_fetcher.py\nHTTP请求+重试\nSession单例", shape=note];
+            c2_batch [label="_batch.py\nThreadPoolExecutor\n分批写库", shape=note];
+            c2_cli [label="_cli.py\nargparse / 分发", shape=note];
+            c2_test [label="_test.py\n单条URL测试", shape=note];
+        }
+
+        supplement [label="reconciliation/补遗/\n人工补充遗漏", shape=note, fillcolor="#E8F0FE", style=filled, color="#4A90D9"];
+        supplement_csv [label="补遗.csv", shape=folder, fillcolor="#FFF3CD", style=filled, color="#E6A817"];
+    }
+
+    // ──── 子图：核心数据 ─────────────────────────────────────
+    db [label="maozedong_quotes.db\n3,925 条 (1964-1978)\narticles 表", shape=cylinder, fillcolor="#FFF3CD", style=filled, color="#E6A817", fontcolor="#8B6914"];
+    titles_db [label="people_daily_titles.db\nday_titles 表\n(标题独立库, 可选)", shape=cylinder, fillcolor="#FFF3CD", style=filled, color="#E6A817", fontcolor="#8B6914"];
+
+    // ──── 子图：处理层 ─────────────────────────────────────
+    subgraph cluster_processing {
+        label="处理层 Processing";
+        color="#E68A2E";
+        fontcolor="#E68A2E";
+        style=rounded;
+
+        subgraph cluster_select {
+            label="pipeline/ 数据处理管线 (engine/ + rust_quote_converter/)";
+            color="#F0A54A";
+            style=dashed;
+            fontcolor="#F0A54A";
+
+            sel_main [label="main.py", shape=note, fillcolor="#FFF0DB", style=filled, color="#E68A2E"];
+            sel_cfg [label="config.py / quote_config.json\n合并/拆分/排除规则", shape=note, fillcolor="#FFF0DB", style=filled, color="#E68A2E"];
+            sel_proc [label="quote_processor.py\n清洗/合并/拆分", shape=note, fillcolor="#FFF0DB", style=filled, color="#E68A2E"];
+            sel_stats [label="stats_analyzer.py\n去重/TOP50/统计", shape=note, fillcolor="#FFF0DB", style=filled, color="#E68A2E"];
+            sel_db [label="db_utils.py", shape=note, fillcolor="#FFF0DB", style=filled, color="#E68A2E"];
+        }
+
+        outputs [label="pipeline/output/ 语录统计分析_整理版.csv\n语录TOP50.csv\n语录详细清单_合并后.csv\n多行语录_待审核.csv", shape=folder, fillcolor="#FFF0DB", style=filled, color="#E68A2E"];
+
+        same_page [label="reconciliation/同版面多条语录处理/\nHTML diff 去重", shape=note, fillcolor="#FFF0DB", style=filled, color="#E68A2E"];
+        non_quote [label="products/report/其他非语录素材/\n非语录相关报道", shape=note, fillcolor="#FFF0DB", style=filled, color="#E68A2E"];
+    }
+
+    // ──── 子图：输出层 ─────────────────────────────────────
+    subgraph cluster_output {
+        label="输出层 Output";
+        color="#3CB371";
+        fontcolor="#3CB371";
+        style=rounded;
+
+        subgraph cluster_export {
+            label="pipeline/rust_quote_converter/ (Rust)";
+            color="#66CD8A";
+            style=dashed;
+
+            rust_conv [label="rust_quote_converter/\nCSV → JSON", shape=note, fillcolor="#E6F9ED", style=filled, color="#3CB371"];
+        }
+
+        subgraph cluster_pdf {
+            label="products/generate_pdf/ (LaTeX)";
+            color="#66CD8A";
+            style=dashed;
+
+            pdf_main [label="main.py\nJSON → .tex", shape=note, fillcolor="#E6F9ED", style=filled, color="#3CB371"];
+            pdf_assets [label="编者按.md\nmao.png / mao.jpg\nlinbiao.jpeg", shape=folder, fillcolor="#E6F9ED", style=filled, color="#3CB371"];
+            pdf_out [label="selected_quotes.pdf\n书籍成品", shape=note, fillcolor="#D4F0DA", style=filled, color="#2E8B57"];
+        }
+
+        web [label="products/calendar_mao_quotes/\nBun + TypeScript\n日历浏览 + PDF 查阅", shape=note, fillcolor="#E6F9ED", style=filled, color="#3CB371"];
+        vis [label="products/report/visualize/\n三种热力图", shape=note, fillcolor="#E6F9ED", style=filled, color="#3CB371"];
+    }
+
+    // ──── 子图：研究层 ─────────────────────────────────────
+    subgraph cluster_research {
+        label="研究层 Research";
+        color="#9B59B6";
+        fontcolor="#9B59B6";
+        style=rounded;
+
+        report [label="products/report/\n研究报告 + 报纸截图", shape=note, fillcolor="#F0E6F6", style=filled, color="#9B59B6"];
+        early [label="products/report/quotes_early/\n1965-1966 人工统计", shape=note, fillcolor="#F0E6F6", style=filled, color="#9B59B6"];
+
+        subgraph cluster_compare {
+            label="products/与经典版《毛主席语录》比较/";
+            color="#B07CC6";
+            style=dashed;
+
+            compare_quotes [label="compare_quotes/\n精确匹配+语义匹配\nsentence-transformers", shape=note, fillcolor="#F0E6F6", style=filled, color="#9B59B6"];
+            classic_db [label="classic_quotes.db\n经典版+人民日报(932条)\n(由独立工具维护)", shape=cylinder, fillcolor="#F0E6F6", style=filled, color="#9B59B6"];
+            compare_out [label="比较报告", shape=folder, fillcolor="#F0E6F6", style=filled, color="#9B59B6"];
+
+            classic_db -> compare_quotes [label="读取语录"];
+        }
+
+        records_tool [label="reconciliation/check_records/missing_date_analyzer/\nRust 日志分析→失败日期", shape=note, fillcolor="#F0E6F6", style=filled, color="#9B59B6"];
+    }
+
+    // ──── 外部素材 ─────────────────────────────────────
+    pdf_source [label="sources/人民日报PDF/\n原始 PDF 存档", shape=box3d, fillcolor="#F5F5F5", style=filled, color="#999999", fontcolor="#666666"];
+
+    // ──── 数据流边 ─────────────────────────────────────
+
+    // 采集 → 标题提取 → 爬虫① → 数据库
+    source -> pdt_fetch [label="HTTP 列表页"];
+    pdt_fetch -> pdt_parser;
+    pdt_parser -> pdt_core;
+    pdt_core -> cr1_crawler [label="全部标题(无过滤)"];
+    pdt_cli -> pdt_core [label="--output db/both"];
+    pdt_core -> pdt_db [label="可选入库"];
+    pdt_db -> titles_db [label="INSERT OR IGNORE"];
+    cr1_crawler -> cr1_db;
+    cr1_db -> db [label="占位 content"];
+
+    source -> c2_fetch [label="HTTP 重爬"];
+    c2_config -> c2_fetch [label="配置"];
+    c2_config -> c2_batch [label="配置"];
+    c2_config -> c2_cli;
+    c2_fetch -> c2_extr [label="HTML→文本"];
+    c2_batch -> c2_fetch [label="并发调度"];
+    c2_db -> db [label="SELECT 待更新"];
+    c2_batch -> c2_db [label="UPDATE content"];
+    c2_cli -> c2_batch;
+    c2_cli -> c2_test;
+    c2_test -> c2_fetch;
+
+    // 手工补遗
+    supplement_csv -> supplement;
+    supplement -> db [label="INSERT 遗漏"];
+
+    // 数据库 → 处理
+    db -> sel_db [label="读取"];
+    sel_db -> sel_main;
+    sel_main -> sel_proc [label="清洗/合并/拆分"];
+    sel_proc -> sel_stats [label="统计/去重"];
+    sel_stats -> outputs;
+
+    // 处理 → 导出/输出
+    outputs -> rust_conv;
+    rust_conv -> pdf_main [label="JSON"];
+    pdf_assets -> pdf_main;
+    pdf_main -> pdf_out;
+
+    outputs -> web [label="CSV/JSON"];
+    db -> web [label="SQLite"];
+    db -> vis [label="SQLite"];
+
+    // 研究
+    report -> vis [label="引用热力图"];
+    early -> report [label="早期数据"];
+    db -> compare_quotes [label="RMRB 语录"];
+    db -> records_tool [label="日志"];
+    records_tool -> report [label="缺失日期"];
+
+    // PDF 素材
+    pdf_source -> web [label="PDF 浏览"];
+    same_page -> outputs [label="去重结果"];
+    non_quote -> outputs [label="归类结果"];
+
+    // ──── 图例 ─────────────────────────────────────
+    subgraph cluster_legend {
+        label="图例";
+        color="#CCCCCC";
+        style=rounded;
+        fontsize=9;
+
+        legend_db [label="数据库", shape=cylinder, fillcolor="#FFF3CD", style=filled, color="#E6A817"];
+        legend_code [label="源代码模块", shape=note, fillcolor="#F5F5F5", style=filled, color="#999999"];
+        legend_data [label="数据文件 / CSV", shape=folder, fillcolor="#F5F5F5", style=filled, color="#999999"];
+        legend_ext [label="外部资源", shape=box3d, fillcolor="#F5F5F5", style=filled, color="#999999"];
+    }
+}

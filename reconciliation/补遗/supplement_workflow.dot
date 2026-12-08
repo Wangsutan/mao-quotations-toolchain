@@ -1,0 +1,40 @@
+digraph "supplement_workflow" {
+    rankdir=LR;
+    splines=polyline;
+    fontname="Noto Sans CJK SC";
+    node [fontname="Noto Sans CJK SC", fontsize=10];
+    edge [fontname="Noto Sans CJK SC", fontsize=9];
+
+    // ── 节点 ────────────────────────────────────────
+    analyzer [label="missing_date_analyzer/\nRust 日志分析", shape=note, fillcolor="#E8F0FE", style=filled, color="#4A90D9"];
+
+    result [label="records_result.txt\n失败日期清单", shape=folder, fillcolor="#FFF3CD", style=filled, color="#E6A817"];
+
+    manual [label="人工查阅 PDF 存档\n摘录遗漏语录", shape=box, fillcolor="#F0E6F6", style=filled, color="#9B59B6"];
+
+    csv [label="补遗.csv\n人工整理的数据", shape=folder, fillcolor="#FFF0DB", style=filled, color="#E68A2E"];
+
+    importer [label="add.py\nCSV → DB", shape=note, fillcolor="#E6F9ED", style=filled, color="#3CB371"];
+
+    db [label="maozedong_quotes.db", shape=cylinder, fillcolor="#FFF3CD", style=filled, color="#E6A817"];
+
+    // ── 边 ──────────────────────────────────────────
+    analyzer -> result [label="分析"];
+    result -> manual [label="提示哪些日期缺失"];
+    manual -> csv [label="手工录入"];
+    csv -> importer [label="读取"];
+    importer -> db [label="INSERT 遗漏语录"];
+
+    // ── 图例 ────────────────────────────────────────
+    subgraph cluster_legend {
+        label="图例";
+        color="#CCCCCC";
+        style=rounded;
+        fontsize=9;
+
+        l_tool [label="自动化工具", shape=note, fillcolor="#F5F5F5", style=filled, color="#999999"];
+        l_data [label="数据文件", shape=folder, fillcolor="#F5F5F5", style=filled, color="#999999"];
+        l_manual [label="人工操作", shape=box, fillcolor="#F5F5F5", style=filled, color="#999999"];
+        l_db [label="数据库", shape=cylinder, fillcolor="#F5F5F5", style=filled, color="#999999"];
+    }
+}

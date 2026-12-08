@@ -1,0 +1,668 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+html,
+body {
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+}
+body {
+    font-family:
+        -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
+        Arial, "Noto Sans SC", sans-serif;
+    background: #f5f5f5;
+    padding: 16px;
+    height: 100vh;
+    width: 100vw;
+}
+
+#app {
+    height: 100%;
+}
+
+.outer-container {
+    max-width: 1800px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    padding: 16px 24px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.header {
+    flex-shrink: 0;
+    margin-bottom: 12px;
+}
+
+h1 {
+    text-align: center;
+    color: #c41a1a;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+.subtitle {
+    text-align: center;
+    color: #999;
+    font-size: 12px;
+    margin-top: 2px;
+}
+.nav {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 0;
+    flex-wrap: wrap;
+}
+.nav a {
+    color: #c41a1a;
+    text-decoration: none;
+    font-size: 20px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 8px;
+    transition: all 0.2s;
+    cursor: pointer;
+    user-select: none;
+    line-height: 1;
+}
+.nav a:hover {
+    background: #fce4e4;
+    transform: scale(1.1);
+}
+.nav a:active {
+    transform: scale(0.95);
+}
+.nav .month-label {
+    font-size: 16px;
+    font-weight: 600;
+    min-width: 100px;
+    text-align: center;
+    color: #333;
+}
+.nav select {
+    padding: 4px 8px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 13px;
+    background: #fff;
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.2s;
+}
+.nav select:focus {
+    border-color: #c41a1a;
+}
+.nav .today-btn {
+    padding: 4px 14px;
+    background: #c41a1a;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-weight: 500;
+}
+.nav .today-btn:hover {
+    background: #a01515;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 6px rgba(196, 26, 26, 0.3);
+}
+.nav .separator {
+    color: #ddd;
+    font-size: 18px;
+    font-weight: 300;
+    margin: 0 2px;
+}
+
+/* ========== 主布局 - flex占满剩余高度 ========== */
+.main-layout {
+    flex: 1;
+    display: flex;
+    gap: 16px;
+    min-height: 0;
+    overflow: hidden;
+}
+
+/* 所有列都设置 height: 100% */
+.col-calendar,
+.col-quote,
+.col-pdf {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* 日历列 - 固定宽度 */
+.col-calendar {
+    width: 360px;
+    min-width: 360px;
+    flex-shrink: 0;
+}
+
+.calendar-scroll {
+    flex: 1;
+    overflow-y: auto;
+    min-height: 0;
+    padding-right: 4px;
+}
+.calendar-scroll::-webkit-scrollbar {
+    width: 4px;
+}
+.calendar-scroll::-webkit-scrollbar-thumb {
+    background: #ddd;
+    border-radius: 2px;
+}
+
+.calendar {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    height: 100%;
+}
+.calendar th {
+    padding: 8px 4px;
+    text-align: center;
+    font-weight: 600;
+    color: #888;
+    font-size: 12px;
+    border-bottom: 2px solid #eee;
+    position: sticky;
+    top: 0;
+    background: #fff;
+    z-index: 1;
+}
+.calendar td {
+    padding: 2px;
+    text-align: center;
+    vertical-align: middle;
+    border: 1px solid #eee;
+    height: 46px;
+    width: 14.28%;
+    transition: all 0.2s;
+    cursor: pointer;
+    position: relative;
+}
+.calendar td.empty {
+    background: #fafafa;
+    border-color: #f0f0f0;
+    cursor: default;
+    pointer-events: none;
+}
+.calendar td .day-number {
+    display: inline-block;
+    width: 26px;
+    height: 26px;
+    line-height: 26px;
+    text-align: center;
+    border-radius: 50%;
+    font-size: 12px;
+    font-weight: 500;
+    color: #555;
+    transition: all 0.2s;
+}
+.calendar td.today .day-number {
+    background: #c41a1a;
+    color: #fff;
+    font-weight: 700;
+    box-shadow: 0 2px 4px rgba(196, 26, 26, 0.4);
+}
+.calendar td.has-quote {
+    background: #f0f7f0;
+    border-color: #c8e0c8;
+}
+.calendar td.has-quote .day-number {
+    color: #2d7d2d;
+    font-weight: 600;
+}
+.calendar td.has-pdf {
+    background: #f0f4ff;
+    border-color: #c8d4e8;
+}
+.calendar td.has-pdf .day-number {
+    color: #2d4d7d;
+    font-weight: 600;
+}
+.calendar td.has-quote.has-pdf {
+    background: linear-gradient(135deg, #f0f7f0 50%, #f0f4ff 50%);
+    border-color: #a0c0b8;
+}
+.calendar td.has-quote.has-pdf .day-number {
+    color: #2d5d5d;
+    font-weight: 700;
+}
+.calendar td.no-quote.no-pdf {
+    background: #fcfcfc;
+}
+.calendar td.no-quote.no-pdf .day-number {
+    color: #ccc;
+}
+.calendar td .icons {
+    display: flex;
+    justify-content: center;
+    gap: 2px;
+    font-size: 10px;
+    margin-top: 1px;
+    line-height: 1;
+}
+.calendar td:hover {
+    background: #f5f5f5 !important;
+    transform: scale(1.02);
+    z-index: 2;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+.calendar td.has-quote:hover {
+    background: #e8f2e8 !important;
+}
+.calendar td.has-pdf:hover {
+    background: #e8ecf5 !important;
+}
+.calendar td.has-quote.has-pdf:hover {
+    background: linear-gradient(135deg, #e8f2e8 50%, #e8ecf5 50%) !important;
+}
+
+/* 语录列 - 固定宽度 */
+.col-quote {
+    width: 280px;
+    min-width: 280px;
+    flex-shrink: 0;
+}
+
+.quote-box {
+    flex: 1;
+    padding: 14px;
+    background: #fdfaf5;
+    border-radius: 8px;
+    border-left: 4px solid #c41a1a;
+    overflow-y: auto;
+    min-height: 0;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+.quote-box::-webkit-scrollbar {
+    width: 4px;
+}
+.quote-box::-webkit-scrollbar-thumb {
+    background: #ddd;
+    border-radius: 2px;
+}
+.quote-box h3 {
+    color: #c41a1a;
+    font-size: 14px;
+    margin-bottom: 10px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+.quote-box .quote-item {
+    padding: 8px 0;
+    border-bottom: 1px dashed #e8e0d8;
+}
+.quote-box .quote-item:last-child {
+    border-bottom: none;
+}
+.quote-box .quote-content {
+    font-size: 13px;
+    line-height: 1.7;
+    color: #333;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+.quote-box .quote-meta {
+    font-size: 11px;
+    color: #999;
+    margin-top: 4px;
+}
+.quote-box .no-quote {
+    color: #ccc;
+    font-size: 13px;
+    text-align: center;
+    margin-top: 30px;
+}
+.quote-box .no-pdf-text {
+    margin-top: 10px;
+    color: #ccc;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+/* PDF列 - 占据剩余所有空间 */
+.col-pdf {
+    flex: 1;
+    min-width: 0;
+}
+
+.pdf-viewer {
+    background: #f8f8f8;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid #e0e0e0;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+.pdf-viewer .pdf-header {
+    padding: 10px 14px;
+    background: #f0f0f0;
+    border-bottom: 1px solid #e0e0e0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.pdf-viewer .pdf-header .pdf-nav {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+.pdf-viewer .pdf-header .pdf-nav button {
+    padding: 4px 10px;
+    background: #666;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    line-height: 1;
+}
+.pdf-viewer .pdf-header .pdf-nav button:hover {
+    background: #444;
+    transform: scale(1.05);
+}
+.pdf-viewer .pdf-header .pdf-nav button:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+    transform: none;
+}
+.pdf-viewer .pdf-header .pdf-nav .pdf-date-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #333;
+    min-width: 120px;
+    text-align: center;
+}
+.pdf-viewer .pdf-header h3 {
+    font-size: 13px;
+    color: #333;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex: 1;
+    min-width: 100px;
+}
+.pdf-viewer .pdf-header .pdf-actions {
+    display: flex;
+    gap: 4px;
+    flex-shrink: 0;
+}
+.pdf-viewer .pdf-header button {
+    padding: 4px 12px;
+    background: #c41a1a;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+.pdf-viewer .pdf-header button:hover {
+    background: #a01515;
+    transform: scale(1.05);
+}
+.pdf-viewer .pdf-header button.secondary {
+    background: #666;
+}
+.pdf-viewer .pdf-header button.secondary:hover {
+    background: #444;
+    transform: scale(1.05);
+}
+
+.pdf-viewer .pdf-container {
+    flex: 1;
+    background: #fff;
+    position: relative;
+    min-height: 0;
+    overflow: hidden;
+}
+.pdf-viewer .pdf-container iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+.pdf-viewer .pdf-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: #ccc;
+    padding: 20px;
+    text-align: center;
+    gap: 8px;
+}
+.pdf-viewer .pdf-placeholder .icon {
+    font-size: 40px;
+    opacity: 0.5;
+}
+.pdf-viewer .pdf-placeholder p {
+    font-size: 13px;
+    line-height: 1.5;
+}
+.pdf-viewer .pdf-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: #999;
+    font-size: 14px;
+    gap: 8px;
+}
+.pdf-viewer .pdf-error {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: #c41a1a;
+    padding: 20px;
+    text-align: center;
+    gap: 8px;
+}
+.pdf-viewer .pdf-error .icon {
+    font-size: 40px;
+}
+
+.pdf-footer {
+    padding: 8px 14px;
+    background: #f0f0f0;
+    border-top: 1px solid #e0e0e0;
+    text-align: center;
+    font-size: 11px;
+    color: #999;
+    flex-shrink: 0;
+    letter-spacing: 1px;
+}
+
+/* ========== 响应式布局 - 竖屏/平板 ========== */
+@media (max-width: 1400px) {
+    body {
+        padding: 8px;
+    }
+    .outer-container {
+        padding: 10px 12px;
+        border-radius: 12px;
+    }
+    .header {
+        position: sticky;
+        top: 0;
+        background: #fff;
+        z-index: 10;
+        padding-bottom: 6px;
+        border-bottom: 1px solid #f0f0f0;
+    }
+    .main-layout {
+        flex-direction: column;
+    }
+
+    .col-calendar,
+    .col-quote,
+    .col-pdf {
+        height: auto;
+    }
+
+    /* 日历：紧凑显示 */
+    .col-calendar {
+        width: 100%;
+        min-width: 0;
+        flex: none;
+    }
+    .calendar-scroll {
+        overflow-y: visible;
+    }
+    .calendar td {
+        height: 38px;
+        padding: 1px;
+    }
+    .calendar td .day-number {
+        width: 22px;
+        height: 22px;
+        line-height: 22px;
+        font-size: 11px;
+    }
+    .calendar td .icons {
+        font-size: 9px;
+        gap: 1px;
+    }
+    .calendar th {
+        font-size: 11px;
+        padding: 5px 2px;
+    }
+    .nav .month-label {
+        font-size: 14px;
+        min-width: 70px;
+    }
+    .nav select {
+        font-size: 12px;
+        padding: 3px 6px;
+    }
+    h1 {
+        font-size: 18px;
+    }
+    .subtitle {
+        font-size: 10px;
+    }
+
+    /* 语录：固定最大高度 */
+    .col-quote {
+        width: 100%;
+        min-width: 0;
+        flex: none;
+        max-height: 180px;
+    }
+    .quote-box {
+        max-height: 180px;
+    }
+
+    /* PDF：占据剩余空间 */
+    .col-pdf {
+        width: 100%;
+        min-width: 0;
+        flex: 1;
+        min-height: 400px;
+    }
+}
+
+/* ========== 小屏手机优化 ========== */
+@media (max-width: 480px) {
+    body {
+        padding: 4px;
+    }
+    .outer-container {
+        padding: 8px 10px;
+        border-radius: 8px;
+    }
+    h1 {
+        font-size: 16px;
+    }
+    .calendar td {
+        height: 34px;
+    }
+    .calendar td .day-number {
+        width: 20px;
+        height: 20px;
+        line-height: 20px;
+        font-size: 10px;
+    }
+    .calendar th {
+        font-size: 10px;
+        padding: 4px 1px;
+    }
+    .calendar td .icons {
+        font-size: 8px;
+    }
+    .nav a {
+        font-size: 16px;
+        padding: 2px 8px;
+    }
+    .nav .month-label {
+        font-size: 13px;
+        min-width: 60px;
+    }
+    .nav select {
+        font-size: 11px;
+        padding: 2px 4px;
+    }
+    .nav .today-btn {
+        font-size: 11px;
+        padding: 3px 10px;
+    }
+    .nav .separator {
+        font-size: 14px;
+    }
+    .col-quote {
+        max-height: 160px;
+    }
+    .quote-box {
+        max-height: 160px;
+    }
+    .quote-box .quote-content {
+        font-size: 12px;
+        line-height: 1.5;
+    }
+    .col-pdf {
+        min-height: 350px;
+    }
+    .pdf-viewer .pdf-header .pdf-date-label {
+        font-size: 12px;
+        min-width: 80px;
+    }
+    .pdf-viewer .pdf-header .pdf-nav button {
+        font-size: 14px;
+        padding: 2px 8px;
+    }
+}
