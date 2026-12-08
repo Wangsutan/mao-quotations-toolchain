@@ -105,6 +105,44 @@ xelatex coverWrap.tex && xelatex coverWrap.tex  # 包封（含书脊，尺寸见
 直链形如 `https://github.com/Wangsutan/mao-quotations-toolchain/raw/main/dist/<文件名>`，
 或在仓库页点进 `dist/` 目录逐个下载。
 
+
+## 整理后的数据（dataset/）
+
+`dataset/people-daily-quotes-832.json` —— **只含本人整理的那批**（《人民日报》刊载，832 条），
+**不含**总政治部 1966 年版《毛主席语录》的 427 条、也不含《资本论》摘句（Capital I）那 100 条。
+
+结构：
+
+```json
+{
+  "name": "人民日报刊载的《毛主席语录》",
+  "count": 832,
+  "dateRange": ["1965-10-13", "1978-03-25"],
+  "orderedBy": "firstPublished",
+  "items": [
+    {
+      "id": "rmrb_4c0448ee",
+      "text": "……（语录正文，与档案逐字节一致）",
+      "firstPublished": "1965-10-13",
+      "categories": ["为人民服务"]
+    }
+  ]
+}
+```
+
+| 字段 | 说明 |
+|---|---|
+| `id` | 库内标识（`rmrb_` 前缀） |
+| `text` | 语录正文，与档案逐字节一致（未做任何标点/字形清洗） |
+| `firstPublished` | 该文本在《人民日报》的首次刊载日期 |
+| `categories` | 主题分类（33 类体系，模型＋人工补全），可直接用于筛选/检索 |
+
+- 排序：按 `firstPublished` 升序；同一文本只收一次（以最早出现为准）。
+- 用法示例：`jq '.items[] | select(.categories[]=="为人民服务") | .text' dataset/people-daily-quotes-832.json`
+- **权利与边界**：正文版权属《人民日报》原刊与权利人，本文件只是整理后的索引与摘录，
+  供个人欣赏、研究与自己打印使用；**请勿商业使用**，并遵守当地法律法规。
+
+
 ## 六、已知边界（踩过的坑，文档里都有）
 
 - 数据库导入是**破坏性**的（先 DELETE 再 INSERT），导入前必须备份；
