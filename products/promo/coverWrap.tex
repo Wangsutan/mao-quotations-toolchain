@@ -37,19 +37,18 @@
   % ── 封四：只有一条金线 ──
   \draw[gold, line width=0.6pt] ($(P4)+(15mm,21mm)$) -- ($(P4)+(133mm,21mm)$);
 
-  % ── 书脊：竖排书名（单字直立），绛红 ──
-  \foreach \ch [count=\i from 0] in {人,民,日,报,刊,载,的}{
-    \node[anchor=north, text=inkc, inner sep=0pt] at ($(SP)+(0mm,149.5mm-\i*6.5mm)$)
+  % ── 书脊：竖排书名（单字直立），绛红；「专题」须在「刊载」之前 ──
+  \foreach \ch [count=\i from 0] in {人,民,日,报,专,题,刊,载,的}{
+    \node[anchor=north, text=inkc, inner sep=0pt] at ($(SP)+(0mm,158mm-\i*6.5mm)$)
       {\songti\fontsize{11}{13}\selectfont \ch};
   }
-  % 上书名号：放大到 20pt 并单独定位，使其与「的」「毛」两边的空隙相等
-  \node[anchor=north, text=inkc, inner sep=0pt] at ($(SP)+(0mm,103.8mm)$)
+  \node[anchor=north, text=inkc, inner sep=0pt] at ($(SP)+(0mm,99.3mm)$)
     {\scalebox{0.62}[1.05]{\songti\fontsize{20}{24}\selectfont \LM}};
-  \foreach \ch [count=\i from 8] in {毛,主,席,语,录}{
-    \node[anchor=north, text=inkc, inner sep=0pt] at ($(SP)+(0mm,149.5mm-\i*6.5mm)$)
+  \foreach \ch [count=\i from 10] in {毛,主,席,语,录}{
+    \node[anchor=north, text=inkc, inner sep=0pt] at ($(SP)+(0mm,158mm-\i*6.5mm)$)
       {\songti\fontsize{11}{13}\selectfont \ch};
   }
-  \node[anchor=north, text=inkc, inner sep=0pt] at ($(SP)+(0mm,65.4mm)$)
+  \node[anchor=north, text=inkc, inner sep=0pt] at ($(SP)+(0mm,61.0mm)$)
     {\scalebox{0.62}[1.05]{\songti\fontsize{20}{24}\selectfont \RM}};
 
   % ── 封一 ──
@@ -71,7 +70,8 @@
   }
   \node[anchor=north, text=goldlight, inner sep=0pt] at ($(PF)+(126mm,162.3mm)$)
     {\scalebox{0.6}[1.05]{\heiti\fontsize{20}{24}\selectfont \RM}};
-  \foreach \ch [count=\i from 0] in {刊,载,的}{
+  % 2026-12-08：补「专题」二字，与内页标题「人民日报专题刊载的《毛主席语录》」对齐
+  \foreach \ch [count=\i from 0] in {专,题,刊,载,的}{
     \node[anchor=north, text=goldlight, inner sep=0pt] at ($(PF)+(126mm,157.27mm-\i*5.8mm)$)
       {\heiti\fontsize{12.5}{15}\selectfont \ch};
   }
