@@ -49,7 +49,9 @@
   }
   \node[anchor=north, text=goldlight, inner sep=0pt] at ($(O)+(126mm,162.3mm)$)
     {\scalebox{0.6}[1.05]{\heiti\fontsize{20}{24}\selectfont \RM}};
-  \foreach \ch [count=\i from 0] in {刊,载,的}{
+  % 2026-12-09：补「专题」二字（与内页标题「人民日报专题刊载的《毛主席语录》」一致，
+  % 位置与 coverWrap.tex 封一同款：紧跟「人民日报」之后、在刊载之前）
+  \foreach \ch [count=\i from 0] in {专,题,刊,载,的}{
     \node[anchor=north, text=goldlight, inner sep=0pt] at ($(O)+(126mm,157.27mm-\i*5.8mm)$)
       {\heiti\fontsize{12.5}{15}\selectfont \ch};
   }

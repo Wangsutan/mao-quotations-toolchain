@@ -65,3 +65,43 @@ ssh ecs-user@<YOUR-ECS-IP> 'printf 194 > ~/mao-download/pages.txt'
 - ⚠️ 「专题」必须紧跟「人民日报」之后、在「刊载」之前；2026-12-08 首次改错成「人民日报刊载的专题」，已修正
 - 封一第二个书名号 ︾ 与前后字按 5.8mm 节奏排，实测墨迹空隙 1.86/2.03mm，与其它字距（1.86–2.20）一致
 - 尺寸未变：311×216（含 3mm 出血），书脊 9.0mm
+
+## 2026-12-09 补齐 A5 四页封面（封一）的「专题」，重出 02/03/全本
+
+**问题**：2026-12-08 那次只改了**包封**（`coverWrap.tex` → `06` 系列），
+**A5 四页封面 `coverD.tex` 没改**——业主指示「按旧版放上去」时，`02`/`03`/全本被还原成旧版封面，
+于是发布给读者的成品里，封一仍写作「︽人民日报︾刊载的」，比内页标题少「专题」二字。
+`pdftotext` 旧版封一竖向字序为 `︽ 人民日报 ︾ 刊载的`（9 个字形簇），可作复核判据。
+
+**修法（只动封一首列，与 `coverWrap.tex` 封一同款坐标）**：
+`coverD.tex` 封一小字竖列 `{刊,载,的}` → `{专,题,刊,载,的}`，起点仍是 `157.27mm`、节奏仍是 `5.8mm`；
+「专题」落在「人民日报」之后、「刊载」之前。
+
+**重出**：
+
+```bash
+# 构建目录需要 fonts/（指向 ~/.fonts/mao-flyer、系统思源黑体、texlive 的 FandolFang）
+xelatex coverD.tex && xelatex coverD.tex                       # → 02-cover-4p-A5.pdf（A5×4）
+sed -e 's|{a5paper, margin=0pt}|{paperwidth=154mm,paperheight=216mm, margin=0pt}|' \
+    -e 's|\\def\\bleedX{0mm}\\def\\bleedY{0mm}|\\def\\bleedX{3mm}\\def\\bleedY{3mm}|' \
+    coverD.tex > coverD-bleed.tex && xelatex coverD-bleed.tex && xelatex coverD-bleed.tex
+qpdf --empty --pages coverD.pdf 1-2 01-interior-190p-A5.pdf 1-190 coverD.pdf 3-4 -- mao-quotations.pdf
+```
+
+| 成品 | 旧 md5 | 新 md5 | 页数 |
+|---|---|---|---|
+| `02-cover-4p-A5.pdf` | `8582842e…`（缺「专题」） | `7baf1c38d22a21da7438056e5b08357f` | 4 |
+| `03-cover-4p-bleed-154x216.pdf` | `f1bf5126…`（缺「专题」） | `815139e11e4692731a46d02545ef6c8a` | 4（154×216） |
+| `mao-quotations.pdf` | `9a30845a…`（缺「专题」） | `a3ad5852c13cf9ef3fe9da982bb85dd0` | 194 |
+| `01-interior-190p-A5.pdf` | 未变 | `c5697be5d3ab3ee9196678708e51854e` | 190 |
+
+**核验（实测）**：`pdftotext -bbox` 按列聚类，封一竖向字序 = `︽人民日报︾专题刊载的`；
+300 dpi 渲图量金色墨迹：11 个字形簇，字间空隙 1.95–2.29mm，与既有节奏（1.86–2.20）一致，
+末字「的」下缘距面板底 30mm，未越金框；`Missing character` 0；字体全部嵌入。
+
+**未动**：`coverWrap.tex` 与 `06` 系列（封一与书脊本来就含「专题」，本次复核字序为
+`人民日报专题刊载的︽毛主席语录︾`，正确）。
+
+> ⚠️ 上一节（2026-12-08）「书脊保持 14 字原样」与同节下一行「书脊 16 字」自相矛盾；
+> **现状**：`coverWrap.tex` 书脊含「专题」（16 个字形：9 字＋︽＋5 字＋︾）。本次**未改动**，
+> 若要回到 14 字请业主明确后再改。
