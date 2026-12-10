@@ -105,3 +105,34 @@ qpdf --empty --pages coverD.pdf 1-2 01-interior-190p-A5.pdf 1-190 coverD.pdf 3-4
 > **2026-12-10 说法统一**：上一节（2026-12-08）同时写着「书脊保持 14 字原样」与「书脊 16 字」，自相矛盾。
 > 现按现状统一：**书脊含「专题」，共 16 个字形——人民日报专题刊载的︽毛主席语录︾**（9 字＋︽＋5 字＋︾），
 > 与封一、内页标题一致；「14 字原样」那句作废。实测（`06a` 300dpi 墨迹行）：16 个字形簇，字间空隙 2.80–3.47mm。
+
+## 2026-12-10 封三邮箱：源码是占位符，构建时必须注入真邮箱
+
+**事故**：`dist/02`/`03`/`mao-quotations.pdf` 用本目录源码重编后，封三的
+「邮箱：wangsutan@163.com」变成了「邮箱：`<your-email>@example.com`」——因为
+**开源导出时把邮箱脱敏成了占位符**（初版提交 `6a0087f` 就是这样入库的），而既有成品 PDF
+是脱敏之前编出来的。用源码重编，就把占位符印进了成品。
+
+**规矩**（两个源文件同理：`coverD.tex` 封三、`coverWrap.tex` 封三）：
+
+```bash
+# 构建前把占位符换成真实邮箱，再编译；源码保持脱敏入库
+sed 's|<your-email>@example.com|wangsutan@163.com|' coverD.tex > /tmp/coverD.build.tex
+xelatex /tmp/coverD.build.tex && xelatex /tmp/coverD.build.tex
+```
+
+**验收判据**（每次重出成品必跑）：
+
+```bash
+pdftotext -f 3 -l 3 02-cover-4p-A5.pdf -   | grep 邮箱    # 期望 wangsutan@163.com
+pdftotext -f 193 -l 193 mao-quotations.pdf - | grep 邮箱  # 全本封三在 p193（2＋190＋2）
+pdftotext 06b-wrap-inside.pdf -            | grep 邮箱    # 包封内面
+```
+
+`grep -c example.com` 在 `dist/` 下任何成品里都应为 0——**重编后先跑这条再交付**。
+
+| 版本 | 封三邮箱 | md5 |
+|---|---|---|
+| 已发布旧版 `caccd43` | `wangsutan@163.com` ✓ | 全本 `9a30845a…` |
+| 我用源码重编的坏版 `23fea42` | `<your-email>@example.com` ✗ | 全本 `a3ad5852…` |
+| 本版修复（注入真邮箱） | `wangsutan@163.com` ✓ | 全本 `4e7fabac…`、`02` `40e3b5c7…`、`03` `1a5378c0…` |
